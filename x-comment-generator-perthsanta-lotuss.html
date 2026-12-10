@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - PerthSanta x Lotuss App</title>
+  <style>
+    :root {
+      --primary: #1a1a1a;
+      --primary-dark: #000000;
+      --bg: #ffffff;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #555555;
+      --border: #e0e0e0;
+      --success: #27ae60;
+      --light: #f5f5f5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">PerthSanta x Lotuss App</p>
+    </header>
+
+    <div class="card">
+      <div class="counter" id="counter">Đã copy: 0 comment</div>
+
+      <div class="preview-label">Comment vừa tạo</div>
+      <div class="preview-box empty" id="preview">Nhấn nút bên dưới để tạo comment</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Tạo và sao chép</button>
+        <button class="btn-secondary" id="btnPost">Tạo + đăng lên X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Phím tắt: Space để "Tạo + đăng lên X"
+      </div>
+    </div>
+
+    <footer>
+      Tất cả comment được tạo ngẫu nhiên · Không lưu dữ liệu cá nhân
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      visual: {
+        en: [
+          "The visual of PerthSanta in this campaign is absolutely stunning.",
+          "PerthSanta's visuals never disappoint. So clean and captivating.",
+          "Loving the overall visual direction with PerthSanta here.",
+          "PerthSanta looks incredibly polished in every frame.",
+          "The visual presence of PerthSanta is next level.",
+          "Such a strong visual presence from PerthSanta.",
+          "PerthSanta's look in this collab is pure perfection.",
+          "Every shot with PerthSanta feels cinematic.",
+          "The visual aesthetic around PerthSanta is so refined.",
+          "PerthSanta brings such elegant visuals to the campaign."
+        ],
+        th: [
+          "วิชวลของ PerthSanta ในแคมเปญนี้สวยมากจริงๆ",
+          "PerthSanta ดูดีและมีวิชวลที่โดดเด่นมาก",
+          "ชอบวิชวลของ PerthSanta ในงานนี้สุดๆ",
+          "PerthSanta มีภาพลักษณ์ที่ดูแพงและน่าสนใจ",
+          "วิชวล PerthSanta ในครั้งนี้คมและสวยมาก",
+          "PerthSanta ดูมีออร่าในทุกเฟรม",
+          "ภาพรวมวิชวลของ PerthSanta น่าประทับใจมาก",
+          "PerthSanta ทำวิชวลออกมาได้สวยและมีระดับ",
+          "ชอบโทนวิชวลของ PerthSanta ในแคมเปญนี้",
+          "PerthSanta มีวิชวลที่ดูดีและเข้ากับแบรนด์มาก"
+        ],
+        ja: [
+          "PerthSantaのビジュアルが本当に素敵です。",
+          "PerthSantaの映像美が印象的すぎる。",
+          "今回のPerthSantaのビジュアル最高です。",
+          "PerthSantaの見た目の完成度が高い。",
+          "PerthSantaのビジュアルセンスが光ってる。",
+          "PerthSantaの画面映えがすごい。",
+          "このコラボのPerthSantaのビジュアル好き。",
+          "PerthSantaのビジュアルが洗練されてる。",
+          "PerthSantaの映像がとても美しい。",
+          "PerthSantaのビジュアルクオリティが高い。"
+        ],
+        ko: [
+          "PerthSanta 비주얼이 정말 멋있어요.",
+          "이번 캠페인 PerthSanta 비주얼 최고예요.",
+          "PerthSanta 비주얼이 너무 세련됐어요.",
+          "PerthSanta 화보 같은 비주얼 좋아해요.",
+          "PerthSanta 비주얼 완성도가 높네요.",
+          "PerthSanta 화면 장악력이 대단해요.",
+          "이번 PerthSanta 비주얼 인상 깊어요.",
+          "PerthSanta 비주얼이 깔끔하고 좋아요.",
+          "PerthSanta 비주얼 감각이 뛰어나요.",
+          "PerthSanta 비주얼이 계속 보고 싶어요."
+        ],
+        zh: [
+          "PerthSanta这次的视觉太好看了。",
+          "PerthSanta的画面感真的很强。",
+          "喜欢PerthSanta这次的整体视觉。",
+          "PerthSanta的造型和画面都很精致。",
+          "PerthSanta的视觉效果很出色。",
+          "PerthSanta这次的视觉呈现很高级。",
+          "PerthSanta的镜头感很好看。",
+          "这次PerthSanta的视觉氛围很棒。",
+          "PerthSanta的视觉风格很吸引人。",
+          "PerthSanta的画面质感很不错。"
+        ],
+        id: [
+          "Visual PerthSanta di campaign ini keren banget.",
+          "PerthSanta punya visual yang sangat menarik.",
+          "Suka banget visual PerthSanta kali ini.",
+          "PerthSanta terlihat sangat polished di setiap frame.",
+          "Visual presence PerthSanta luar biasa.",
+          "PerthSanta bawa visual yang elegan.",
+          "Tampilan visual PerthSanta sangat refined.",
+          "Setiap shot PerthSanta terasa cinematic.",
+          "Aesthetic visual PerthSanta bagus sekali.",
+          "PerthSanta punya presence visual yang kuat."
+        ],
+        es: [
+          "El visual de PerthSanta en esta campaña es impresionante.",
+          "PerthSanta luce increíble en cada toma.",
+          "Me encanta el visual de PerthSanta aquí.",
+          "PerthSanta tiene una presencia visual muy fuerte.",
+          "El aspecto visual de PerthSanta es de otro nivel.",
+          "PerthSanta se ve tan pulido en esta colaboración.",
+          "El visual de PerthSanta es simplemente perfecto.",
+          "Cada frame con PerthSanta se siente cinematográfico.",
+          "La estética visual de PerthSanta es muy refinada.",
+          "PerthSanta aporta un visual elegante a la campaña."
+        ],
+        fr: [
+          "Le visuel de PerthSanta dans cette campagne est magnifique.",
+          "PerthSanta a un visuel vraiment captivant.",
+          "J'adore le visuel de PerthSanta ici.",
+          "PerthSanta a une présence visuelle très forte.",
+          "Le look visuel de PerthSanta est au top.",
+          "PerthSanta est tellement soigné dans chaque plan.",
+          "Le visuel de PerthSanta est tout simplement parfait.",
+          "Chaque plan avec PerthSanta a un côté cinématographique.",
+          "L'esthétique visuelle de PerthSanta est raffinée.",
+          "PerthSanta apporte un visuel élégant à la campagne."
+        ]
+      },
+      handsome: {
+        en: [
+          "Perth looks so handsome in this campaign.",
+          "PerthSanta's handsomeness is undeniable here.",
+          "Perth is looking incredibly sharp and handsome.",
+          "That handsome energy from Perth is strong.",
+          "Perth's good looks are on full display.",
+          "Perth never fails to look handsome.",
+          "The handsomeness of Perth in this collab is next level.",
+          "Perth is radiating handsome vibes throughout.",
+          "Simply put, Perth looks extremely handsome.",
+          "PerthSanta's handsome face is such a highlight."
+        ],
+        th: [
+          "Perth หล่อมากในแคมเปญนี้",
+          "ความหล่อของ PerthSanta ชัดเจนมาก",
+          "หล่อมากเลย Perth ในงานนี้",
+          "Perth มีความหล่อที่โดดเด่นชัดเจน",
+          "Perth หล่อขึ้นทุกครั้งที่เห็น",
+          "ความหล่อของ Perth ในครั้งนี้ชัดมาก",
+          "Perth ดูหล่อและเท่ในทุกมุม",
+          "ชอบความหล่อของ Perth ในแคมเปญนี้",
+          "Perth มีหน้าตาที่หล่อและดูแพง",
+          "PerthSanta หล่อแบบมีออร่าจริงๆ"
+        ],
+        ja: [
+          "Perthが本当にハンサムに見えます。",
+          "PerthSantaのイケメン度がすごい。",
+          "今回のPerthは特にハンサム。",
+          "Perthのルックスが輝いてる。",
+          "Perthのハンサムさが際立ってる。",
+          "Perthはいつ見てもハンサム。",
+          "このコラボのPerthはカッコよすぎる。",
+          "Perthの整った顔立ちが魅力的。",
+          "Perthのハンサムオーラが強い。",
+          "PerthSantaのイケメンぶりが印象的。"
+        ],
+        ko: [
+          "Perth 이번 캠페인에서 정말 잘생겼어요.",
+          "PerthSanta 잘생긴 거 인정입니다.",
+          "Perth 잘생긴 거 너무 좋아요.",
+          "Perth 이번에도 훈훈하네요.",
+          "Perth 얼굴이 정말 잘생겼어요.",
+          "Perth 핸섬함이 돋보여요.",
+          "이번 Perth 외모 최고예요.",
+          "Perth 잘생긴 매력이 강해요.",
+          "Perth 비주얼이 계속 눈길을 끌어요.",
+          "PerthSanta 잘생긴 에너지가 느껴져요."
+        ],
+        zh: [
+          "Perth这次看起来好帅。",
+          "PerthSanta的颜真的很能打。",
+          "Perth的帅气完全藏不住。",
+          "这次Perth的颜值很高。",
+          "Perth的脸真的很耐看。",
+          "Perth一直都很帅。",
+          "这次合作里的Perth特别帅。",
+          "Perth的帅气气质很突出。",
+          "Perth的颜值是亮点。",
+          "PerthSanta的帅是实打实的。"
+        ],
+        id: [
+          "Perth kelihatan ganteng banget di campaign ini.",
+          "Ketampanan PerthSanta nggak perlu diragukan.",
+          "Perth terlihat sangat sharp dan ganteng.",
+          "Aura ganteng Perth kuat sekali.",
+          "Perth selalu tampil ganteng.",
+          "Ketampanan Perth di collab ini next level.",
+          "Perth radiasi vibe ganteng sepanjang waktu.",
+          "Sederhananya, Perth sangat ganteng.",
+          "Wajah ganteng Perth jadi highlight.",
+          "PerthSanta punya look yang sangat handsome."
+        ],
+        es: [
+          "Perth se ve muy guapo en esta campaña.",
+          "La belleza de PerthSanta es innegable aquí.",
+          "Perth luce increíblemente atractivo.",
+          "Esa energía guapa de Perth es fuerte.",
+          "Perth nunca falla en verse guapo.",
+          "La atractividad de Perth en este collab es de otro nivel.",
+          "Perth irradia vibes guapas todo el tiempo.",
+          "Simplemente, Perth se ve extremadamente guapo.",
+          "El rostro guapo de Perth es un gran destacado.",
+          "PerthSanta tiene un look realmente handsome."
+        ],
+        fr: [
+          "Perth est vraiment beau dans cette campagne.",
+          "La beauté de PerthSanta est indéniable ici.",
+          "Perth a l'air incroyablement séduisant.",
+          "Cette énergie handsome de Perth est forte.",
+          "Perth ne rate jamais d'être beau.",
+          "Le charme de Perth dans ce collab est au top.",
+          "Perth irradie des vibes séduisantes.",
+          "Tout simplement, Perth est extrêmement beau.",
+          "Le visage de Perth est un vrai point fort.",
+          "PerthSanta a un look vraiment handsome."
+        ]
+      },
+      nextCollab: {
+        en: [
+          "Really looking forward to the next PerthSanta x Lotuss App collaboration.",
+          "Hoping to see PerthSanta and Lotuss App work together again soon.",
+          "Can't wait for another PerthSanta and Lotuss App project.",
+          "Excited for the next time PerthSanta teams up with Lotuss App.",
+          "Hoping this isn't the last PerthSanta x Lotuss App collab.",
+          "Already waiting for the next PerthSanta and Lotuss App campaign.",
+          "Would love to see more from PerthSanta with Lotuss App.",
+          "Fingers crossed for another PerthSanta x Lotuss App moment.",
+          "Please bring PerthSanta back with Lotuss App again.",
+          "The next PerthSanta and Lotuss App collab is going to be great."
+        ],
+        th: [
+          "รอคอยการร่วมงานครั้งต่อไปของ PerthSanta กับ Lotuss App มาก",
+          "หวังว่าจะได้เห็น PerthSanta และ Lotuss App ร่วมงานกันอีก",
+          "อยากเห็นโปรเจกต์ใหม่ของ PerthSanta กับ Lotuss App",
+          "ตื่นเต้นกับครั้งต่อไปที่ PerthSanta จะมาอยู่กับ Lotuss App",
+          "หวังว่านี่จะไม่ใช่ครั้งสุดท้ายของ PerthSanta x Lotuss App",
+          "รอแคมเปญถัดไปของ PerthSanta และ Lotuss App แล้ว",
+          "อยากได้เห็น PerthSanta กับ Lotuss App อีกหลายครั้ง",
+          "ขอให้มีโมเมนต์ PerthSanta x Lotuss App อีกนะ",
+          "เชิญ PerthSanta กลับมาอยู่กับ Lotuss App อีกได้ไหม",
+          "การร่วมงานครั้งหน้าของ PerthSanta และ Lotuss App น่าจะดีมาก"
+        ],
+        ja: [
+          "次のPerthSantaとLotuss Appのコラボが待ち遠しい。",
+          "またPerthSantaとLotuss Appのコラボが見たい。",
+          "次のPerthSanta x Lotuss Appプロジェクトが楽しみ。",
+          "PerthSantaとLotuss Appの再共演を期待してる。",
+          "これが最後のコラボじゃないことを願う。",
+          "次のPerthSantaとLotuss Appのキャンペーン待ってる。",
+          "もっとPerthSantaとLotuss Appのコラボが見たい。",
+          "またPerthSanta x Lotuss Appの瞬間が欲しい。",
+          "PerthSantaをまたLotuss Appに呼んでほしい。",
+          "次のPerthSantaとLotuss Appのコラボは絶対良い。"
+        ],
+        ko: [
+          "다음 PerthSanta x Lotuss App 콜라보가 기다려져요.",
+          "PerthSanta와 Lotuss App이 다시 함께하는 걸 보고 싶어요.",
+          "다음 PerthSanta와 Lotuss App 프로젝트가 기대돼요.",
+          "PerthSanta가 Lotuss App과 다시 만날 날이 기대돼요.",
+          "이번이 마지막 PerthSanta x Lotuss App이 아니길 바라요.",
+          "다음 PerthSanta와 Lotuss App 캠페인을 이미 기다리고 있어요.",
+          "PerthSanta와 Lotuss App의 더 많은 협업을 보고 싶어요.",
+          "또 다른 PerthSanta x Lotuss App 순간을 기대해요.",
+          "PerthSanta를 다시 Lotuss App에 초대해 주세요.",
+          "다음 PerthSanta와 Lotuss App 콜라보는 분명 좋을 거예요."
+        ],
+        zh: [
+          "很期待下一次PerthSanta和Lotuss App的合作。",
+          "希望能再看到PerthSanta和Lotuss App一起。",
+          "等不及下一个PerthSanta x Lotuss App项目了。",
+          "期待PerthSanta再次和Lotuss App合作。",
+          "希望这不是最后一次PerthSanta x Lotuss App。",
+          "已经在等下一次PerthSanta和Lotuss App的活动了。",
+          "想看到更多PerthSanta和Lotuss App的合作。",
+          "希望再有PerthSanta x Lotuss App的时刻。",
+          "请再邀请PerthSanta和Lotuss App合作。",
+          "下一次PerthSanta和Lotuss App的合作一定会很棒。"
+        ],
+        id: [
+          "Sangat menantikan kolaborasi PerthSanta x Lotuss App berikutnya.",
+          "Berharap bisa melihat PerthSanta dan Lotuss App kerja sama lagi.",
+          "Tidak sabar menunggu proyek PerthSanta dan Lotuss App selanjutnya.",
+          "Excited untuk pertemuan berikutnya PerthSanta dengan Lotuss App.",
+          "Berharap ini bukan kolaborasi terakhir PerthSanta x Lotuss App.",
+          "Sudah menunggu campaign PerthSanta dan Lotuss App berikutnya.",
+          "Ingin melihat lebih banyak dari PerthSanta dengan Lotuss App.",
+          "Semoga ada momen PerthSanta x Lotuss App lagi.",
+          "Tolong undang PerthSanta kembali dengan Lotuss App.",
+          "Kolaborasi PerthSanta dan Lotuss App berikutnya pasti bagus."
+        ],
+        es: [
+          "Realmente espero la próxima colaboración de PerthSanta x Lotuss App.",
+          "Espero ver a PerthSanta y Lotuss App trabajando juntos de nuevo.",
+          "No puedo esperar otro proyecto de PerthSanta y Lotuss App.",
+          "Emocionado por la próxima vez que PerthSanta se una a Lotuss App.",
+          "Espero que esta no sea la última colaboración PerthSanta x Lotuss App.",
+          "Ya estoy esperando la próxima campaña de PerthSanta y Lotuss App.",
+          "Me encantaría ver más de PerthSanta con Lotuss App.",
+          "Cruzo los dedos por otro momento PerthSanta x Lotuss App.",
+          "Por favor traigan a PerthSanta de nuevo con Lotuss App.",
+          "La próxima colaboración de PerthSanta y Lotuss App será genial."
+        ],
+        fr: [
+          "J'ai vraiment hâte de la prochaine collaboration PerthSanta x Lotuss App.",
+          "J'espère revoir PerthSanta et Lotuss App travailler ensemble.",
+          "J'ai hâte d'un autre projet PerthSanta et Lotuss App.",
+          "Excité pour la prochaine fois que PerthSanta collabore avec Lotuss App.",
+          "J'espère que ce n'est pas la dernière collab PerthSanta x Lotuss App.",
+          "J'attends déjà la prochaine campagne PerthSanta et Lotuss App.",
+          "J'aimerais voir plus de PerthSanta avec Lotuss App.",
+          "Les doigts croisés pour un autre moment PerthSanta x Lotuss App.",
+          "S'il vous plaît ramenez PerthSanta avec Lotuss App.",
+          "La prochaine collab PerthSanta et Lotuss App sera géniale."
+        ]
+      },
+      vibe: {
+        en: [
+          "Perth has such a cool and attractive vibe, while Santa is just adorable.",
+          "Loving Perth's cool energy and Santa's cute charm.",
+          "Perth's vibe is so magnetic and Santa is pure cuteness.",
+          "The cool factor of Perth plus Santa's sweetness is perfect.",
+          "Perth pulls off cool so well, and Santa is endlessly cute.",
+          "That attractive vibe from Perth and Santa's lovable side hit different.",
+          "Perth is cool as always, Santa remains the cutest.",
+          "Perth's charisma is strong and Santa's cuteness is unmatched.",
+          "Cool Perth and adorable Santa make such a great pair.",
+          "Perth's vibe is captivating and Santa brings all the sweetness."
+        ],
+        th: [
+          "Perth มีไวบ์ที่เท่และดึงดูด ส่วน Santa น่ารักมาก",
+          "ชอบพลังเท่ของ Perth และความน่ารักของ Santa",
+          "ไวบ์ของ Perth ดึงดูดสุดๆ แล้ว Santa ก็หวานมาก",
+          "ความเท่ของ Perth บวกความน่ารักของ Santa ลงตัวมาก",
+          "Perth เท่ได้ดีมาก แล้ว Santa ก็น่ารักไม่หยุด",
+          "ไวบ์ดึงดูดของ Perth กับด้านน่ารักของ Santa ดีมาก",
+          "Perth เท่เหมือนเดิม Santa ก็ยังน่ารักที่สุด",
+          "คาแรคเตอร์ของ Perth ชัด แล้วความน่ารักของ Santa ไม่มีใครเทียบ",
+          "Perth ที่เท่กับ Santa ที่น่ารักเข้ากันดีมาก",
+          "ไวบ์ของ Perth น่าสนใจ แล้ว Santa เอามาซึ่งความหวาน"
+        ],
+        ja: [
+          "Perthのクールで魅力的な雰囲気と、Santaのかわいらしさが最高。",
+          "PerthのクールなエネルギーとSantaの可愛さが好き。",
+          "Perthの雰囲気が磁力的で、Santaは純粋に可愛い。",
+          "PerthのクールさにSantaの甘さが加わって完璧。",
+          "Perthはクールを上手く着こなし、Santaは永遠に可愛い。",
+          "Perthの魅力的な雰囲気とSantaの愛らしい面が特別。",
+          "Perthはいつものようにクール、Santaは一番可愛い。",
+          "Perthのカリスマが強く、Santaのかわいさは比類ない。",
+          "クールなPerthとかわいいSantaは最高のペア。",
+          "Perthの雰囲気が魅力的で、Santaが甘さを運んでくる。"
+        ],
+        ko: [
+          "Perth는 쿨하고 매력적인 바이브, Santa는 정말 귀여워요.",
+          "Perth의 쿨한 에너지와 Santa의 귀여움이 좋아요.",
+          "Perth의 바이브가 자석 같고 Santa는 순수하게 귀여워요.",
+          "Perth의 쿨함에 Santa의 달콤함이 더해져 완벽해요.",
+          "Perth는 쿨을 잘 소화하고 Santa는 끝없이 귀여워요.",
+          "Perth의 매력적인 바이브와 Santa의 사랑스러운 면이 특별해요.",
+          "Perth는 언제나 쿨하고 Santa는 여전히 제일 귀여워요.",
+          "Perth의 카리스마가 강하고 Santa의 귀여움은 비교할 수 없어요.",
+          "쿨한 Perth와 귀여운 Santa는 정말 좋은 조합이에요.",
+          "Perth의 바이브가 매력적이고 Santa가 달콤함을 가져와요."
+        ],
+        zh: [
+          "Perth有很酷很吸引人的感觉，Santa则超级可爱。",
+          "喜欢Perth的酷劲和Santa的可爱。",
+          "Perth的气场很有吸引力，Santa纯纯的可爱。",
+          "Perth的酷加上Santa的甜刚刚好。",
+          "Perth把酷演绎得很好，Santa一直很可爱。",
+          "Perth吸引人的感觉和Santa可爱的一面很特别。",
+          "Perth一如既往地酷，Santa依然最可爱。",
+          "Perth的魅力很强，Santa的可爱无人能比。",
+          "酷的Perth和可爱的Santa是绝佳组合。",
+          "Perth的感觉很抓人，Santa带来满满的甜。"
+        ],
+        id: [
+          "Perth punya vibe yang keren dan menarik, sementara Santa sangat menggemaskan.",
+          "Suka energy keren Perth dan pesona cute Santa.",
+          "Vibe Perth sangat magnetik dan Santa pure cuteness.",
+          "Faktor keren Perth plus manisnya Santa sempurna.",
+          "Perth menarik cool dengan baik, dan Santa endlessly cute.",
+          "Vibe menarik dari Perth dan sisi lovable Santa beda banget.",
+          "Perth tetap cool, Santa tetap yang paling cute.",
+          "Karisma Perth kuat dan cuteness Santa unmatched.",
+          "Cool Perth dan adorable Santa jadi pasangan bagus.",
+          "Vibe Perth captivating dan Santa bawa semua sweetness."
+        ],
+        es: [
+          "Perth tiene una vibra tan cool y atractiva, mientras Santa es simplemente adorable.",
+          "Me encanta la energía cool de Perth y el encanto cute de Santa.",
+          "La vibra de Perth es tan magnética y Santa es pura ternura.",
+          "El factor cool de Perth más la dulzura de Santa es perfecto.",
+          "Perth lleva el cool muy bien, y Santa es eternamente cute.",
+          "Esa vibra atractiva de Perth y el lado lovable de Santa pega diferente.",
+          "Perth es cool como siempre, Santa sigue siendo el más cute.",
+          "El carisma de Perth es fuerte y la ternura de Santa no tiene comparación.",
+          "Cool Perth y adorable Santa hacen una gran pareja.",
+          "La vibra de Perth es cautivadora y Santa trae toda la dulzura."
+        ],
+        fr: [
+          "Perth a une vibe tellement cool et attractive, tandis que Santa est juste adorable.",
+          "J'adore l'énergie cool de Perth et le charme cute de Santa.",
+          "La vibe de Perth est si magnétique et Santa est pure cuteness.",
+          "Le facteur cool de Perth plus la douceur de Santa est parfait.",
+          "Perth assume le cool si bien, et Santa est endlessly cute.",
+          "Cette vibe attractive de Perth et le côté lovable de Santa frappent différent.",
+          "Perth est cool comme toujours, Santa reste le plus cute.",
+          "Le charisme de Perth est fort et la cuteness de Santa est incomparable.",
+          "Cool Perth et adorable Santa font une super paire.",
+          "La vibe de Perth est captivante et Santa apporte toute la douceur."
+        ]
+      },
+      outfit: {
+        en: [
+          "The outfit on PerthSanta looks really good.",
+          "Loving the styling and outfit choices for PerthSanta.",
+          "PerthSanta's outfit in this campaign is on point.",
+          "That outfit really suits PerthSanta well.",
+          "The fashion direction for PerthSanta is excellent.",
+          "PerthSanta's look and outfit feel very polished.",
+          "Great outfit choice for PerthSanta this time.",
+          "The wardrobe for PerthSanta elevates the whole campaign.",
+          "PerthSanta wears that outfit so well.",
+          "Stylish outfit moment from PerthSanta."
+        ],
+        th: [
+          "ชุดของ PerthSanta ดูดีมาก",
+          "ชอบสไตล์และการเลือกชุดให้ PerthSanta",
+          "ชุดของ PerthSanta ในแคมเปญนี้เป๊ะมาก",
+          "ชุดนี้เข้ากับ PerthSanta ดีจริงๆ",
+          "ทิศทางแฟชั่นของ PerthSanta ยอดเยี่ยม",
+          "ลุคและชุดของ PerthSanta ดูแพงและเรียบร้อย",
+          "การเลือกชุดให้ PerthSanta ครั้งนี้ดีมาก",
+          "ตู้เสื้อผ้าของ PerthSanta ยกระดับทั้งแคมเปญ",
+          "PerthSanta ใส่ชุดนี้ออกมาได้ดีมาก",
+          "โมเมนต์ชุดสวยจาก PerthSanta"
+        ],
+        ja: [
+          "PerthSantaの衣装がとても良い感じ。",
+          "PerthSantaのスタイリングと衣装選びが好き。",
+          "今回のPerthSantaの衣装がぴったり。",
+          "その衣装がPerthSantaにとても似合ってる。",
+          "PerthSantaのファッション方向性が素晴らしい。",
+          "PerthSantaのルックと衣装がとても洗練されてる。",
+          "今回のPerthSantaの衣装選びが上手い。",
+          "PerthSantaのワードローブが全体を引き上げてる。",
+          "PerthSantaがその衣装をとても上手く着こなしてる。",
+          "PerthSantaのスタイリッシュな衣装モーメント。"
+        ],
+        ko: [
+          "PerthSanta 옷차림이 정말 좋아요.",
+          "PerthSanta 스타일링과 의상 선택이 마음에 들어요.",
+          "이번 캠페인 PerthSanta 의상이 딱이에요.",
+          "그 의상이 PerthSanta에게 정말 잘 어울려요.",
+          "PerthSanta 패션 디렉션이 훌륭해요.",
+          "PerthSanta 룩과 의상이 매우 세련됐어요.",
+          "이번 PerthSanta 의상 선택이 좋아요.",
+          "PerthSanta 워드로브가 전체 캠페인을 살려줘요.",
+          "PerthSanta가 그 의상을 정말 잘 소화해요.",
+          "PerthSanta의 스타일리시한 의상 순간."
+        ],
+        zh: [
+          "PerthSanta的造型和衣服很好看。",
+          "喜欢PerthSanta这次的造型搭配。",
+          "这次PerthSanta的服装很到位。",
+          "这套衣服很适合PerthSanta。",
+          "PerthSanta的时尚方向很棒。",
+          "PerthSanta的造型和服装很精致。",
+          "这次给PerthSanta选的衣服很好。",
+          "PerthSanta的造型提升了整个活动。",
+          "PerthSanta把这套衣服穿得很好。",
+          "PerthSanta很有风格的造型瞬间。"
+        ],
+        id: [
+          "Outfit PerthSanta kelihatan bagus banget.",
+          "Suka styling dan pilihan outfit untuk PerthSanta.",
+          "Outfit PerthSanta di campaign ini on point.",
+          "Outfit itu sangat cocok di PerthSanta.",
+          "Arah fashion untuk PerthSanta excellent.",
+          "Look dan outfit PerthSanta terasa sangat polished.",
+          "Pilihan outfit bagus untuk PerthSanta kali ini.",
+          "Wardrobe PerthSanta mengangkat keseluruhan campaign.",
+          "PerthSanta memakai outfit itu dengan sangat baik.",
+          "Momen outfit stylish dari PerthSanta."
+        ],
+        es: [
+          "El outfit de PerthSanta se ve muy bien.",
+          "Me encanta el styling y las elecciones de outfit para PerthSanta.",
+          "El outfit de PerthSanta en esta campaña está on point.",
+          "Ese outfit le queda muy bien a PerthSanta.",
+          "La dirección de moda para PerthSanta es excelente.",
+          "El look y outfit de PerthSanta se sienten muy pulidos.",
+          "Gran elección de outfit para PerthSanta esta vez.",
+          "El guardarropa de PerthSanta eleva toda la campaña.",
+          "PerthSanta lleva ese outfit muy bien.",
+          "Momento de outfit con estilo de PerthSanta."
+        ],
+        fr: [
+          "L'outfit de PerthSanta a l'air vraiment bien.",
+          "J'adore le styling et les choix d'outfit pour PerthSanta.",
+          "L'outfit de PerthSanta dans cette campagne est on point.",
+          "Cet outfit va vraiment bien à PerthSanta.",
+          "La direction mode pour PerthSanta est excellente.",
+          "Le look et l'outfit de PerthSanta semblent très soignés.",
+          "Bon choix d'outfit pour PerthSanta cette fois.",
+          "La garde-robe de PerthSanta élève toute la campagne.",
+          "PerthSanta porte cet outfit très bien.",
+          "Moment outfit stylé de PerthSanta."
+        ]
+      },
+      chemistry: {
+        en: [
+          "The chemistry of PerthSanta is so cute when they stand together.",
+          "PerthSanta standing side by side looks so adorable and beautiful.",
+          "Their chemistry makes them such a beautiful couple.",
+          "Perth and Santa look so sweet standing next to each other.",
+          "The chemistry between PerthSanta is perfect and cute.",
+          "Standing together, PerthSanta is pure cuteness and beauty.",
+          "PerthSanta's chemistry is visible in every frame.",
+          "They look so good and cute standing next to each other.",
+          "Beautiful couple chemistry from PerthSanta.",
+          "PerthSanta standing together elevates the cuteness."
+        ],
+        th: [
+          "เคมีของ PerthSanta น่ารักมากเมื่อยืนข้างกัน",
+          "PerthSanta ยืนข้างกันดูน่ารักและสวยงาม",
+          "เคมีของพวกเขาทำให้เป็นคู่ที่สวยงาม",
+          "Perth และ Santa ดูหวานมากเมื่อยืนข้างกัน",
+          "เคมีระหว่าง PerthSanta เพอร์เฟกต์และน่ารัก",
+          "ยืนด้วยกัน PerthSanta คือความน่ารักและความสวย",
+          "เคมีของ PerthSanta ชัดเจนในทุกเฟรม",
+          "พวกเขาดูดีและน่ารักเมื่อยืนข้างกัน",
+          "เคมีคู่สวยจาก PerthSanta",
+          "PerthSanta ยืนด้วยกันยกระดับความน่ารัก"
+        ],
+        ja: [
+          "PerthSantaのケミストリーは並ぶととても可愛い。",
+          "PerthSantaが並ぶと可愛くて美しい。",
+          "彼らのケミストリーが美しいカップルにする。",
+          "PerthとSantaは隣に立つととても甘い。",
+          "PerthSantaのケミストリーは完璧で可愛い。",
+          "並ぶとPerthSantaは純粋な可愛さと美しさ。",
+          "PerthSantaのケミストリーはすべてのフレームに見える。",
+          "隣に立つととても良くて可愛い。",
+          "PerthSantaからの美しいカップルケミストリー。",
+          "PerthSantaが並ぶと可愛さが上がる。"
+        ],
+        ko: [
+          "PerthSanta의 케미가 함께 서 있으면 정말 귀여워요.",
+          "PerthSanta가 나란히 서 있으면 귀엽고 아름다워요.",
+          "그들의 케미가 아름다운 커플을 만들어요.",
+          "Perth와 Santa가 옆에 서 있으면 정말 달콤해요.",
+          "PerthSanta의 케미가 완벽하고 귀여워요.",
+          "함께 서 있으면 PerthSanta는 순수한 귀여움과 아름다움.",
+          "PerthSanta의 케미가 모든 프레임에 보여요.",
+          "옆에 서 있으면 정말 좋고 귀여워요.",
+          "PerthSanta의 아름다운 커플 케미.",
+          "PerthSanta가 함께 서 있으면 귀여움이 올라가요."
+        ],
+        zh: [
+          "PerthSanta的化学反应站在一起时超级可爱。",
+          "PerthSanta并肩站立看起来很可爱很美。",
+          "他们的化学反应让他们成为美丽的一对。",
+          "Perth和Santa站在一起看起来很甜。",
+          "PerthSanta之间的化学反应完美又可爱。",
+          "站在一起时PerthSanta是纯粹的可爱和美。",
+          "PerthSanta的化学反应在每个画面都可见。",
+          "他们站在一起看起来很好看很可爱。",
+          "PerthSanta的美丽情侣化学反应。",
+          "PerthSanta站在一起提升了可爱度。"
+        ],
+        id: [
+          "Chemistry PerthSanta sangat cute saat berdiri bersama.",
+          "PerthSanta berdiri berdampingan terlihat sangat adorable dan cantik.",
+          "Chemistry mereka membuat mereka pasangan yang indah.",
+          "Perth dan Santa terlihat sangat manis berdiri di samping satu sama lain.",
+          "Chemistry antara PerthSanta sempurna dan cute.",
+          "Berdiri bersama, PerthSanta pure cuteness dan beauty.",
+          "Chemistry PerthSanta terlihat di setiap frame.",
+          "Mereka terlihat sangat baik dan cute berdiri di samping satu sama lain.",
+          "Beautiful couple chemistry dari PerthSanta.",
+          "PerthSanta berdiri bersama meninggikan cuteness."
+        ],
+        es: [
+          "La química de PerthSanta es tan cute cuando están juntos.",
+          "PerthSanta lado a lado se ve tan adorable y hermoso.",
+          "Su química los hace una pareja hermosa.",
+          "Perth y Santa se ven tan dulces de pie uno al lado del otro.",
+          "La química entre PerthSanta es perfecta y cute.",
+          "Juntos, PerthSanta es pura ternura y belleza.",
+          "La química de PerthSanta es visible en cada frame.",
+          "Se ven tan bien y cute de pie uno al lado del otro.",
+          "Química de pareja hermosa de PerthSanta.",
+          "PerthSanta juntos eleva la ternura."
+        ],
+        fr: [
+          "La chimie de PerthSanta est si cute quand ils sont ensemble.",
+          "PerthSanta côte à côte a l'air si adorable et beau.",
+          "Leur chimie en fait un beau couple.",
+          "Perth et Santa ont l'air si doux debout l'un à côté de l'autre.",
+          "La chimie entre PerthSanta est parfaite et cute.",
+          "Ensemble, PerthSanta est pure cuteness et beauté.",
+          "La chimie de PerthSanta est visible dans chaque plan.",
+          "Ils ont l'air si bien et cute debout l'un à côté de l'autre.",
+          "Chimie de beau couple de PerthSanta.",
+          "PerthSanta ensemble élève la cuteness."
+        ]
+      },
+      thank: {
+        en: [
+          "Thank you Lotuss App for inviting PerthSanta. Hope to see the next collaboration soon.",
+          "Grateful to Lotuss App for bringing PerthSanta on board. Looking forward to more.",
+          "Thanks Lotuss App for this PerthSanta moment. Can't wait for the next one.",
+          "Appreciate Lotuss App for inviting PerthSanta. Hoping for another collab.",
+          "Big thanks to Lotuss App for having PerthSanta. Excited for what's next.",
+          "Thank you Lotuss App for this collaboration with PerthSanta. More please.",
+          "Glad Lotuss App invited PerthSanta. Already hoping for the next project.",
+          "Thanks to Lotuss App for the PerthSanta feature. Looking forward to more together.",
+          "Appreciate Lotuss App for this PerthSanta collab. Hope it continues.",
+          "Thank you Lotuss App for inviting PerthSanta into the campaign. Next one soon?"
+        ],
+        th: [
+          "ขอบคุณ Lotuss App ที่เชิญ PerthSanta มา หวังว่าจะได้เห็นการร่วมงานครั้งต่อไปเร็วๆ นี้",
+          "ขอบคุณ Lotuss App ที่พา PerthSanta มาด้วย รอคอยครั้งต่อไป",
+          "ขอบคุณ Lotuss App สำหรับโมเมนต์ PerthSanta นี้ รอครั้งต่อไปแล้ว",
+          "ขอบคุณ Lotuss App ที่เชิญ PerthSanta หวังว่าจะมีคอลแลบอีก",
+          "ขอบคุณ Lotuss App มากที่ให้ PerthSanta มา ตื่นเต้นกับสิ่งต่อไป",
+          "ขอบคุณ Lotuss App สำหรับการร่วมงานกับ PerthSanta ขออีกนะ",
+          "ดีใจที่ Lotuss App เชิญ PerthSanta มา รอโปรเจกต์ถัดไปแล้ว",
+          "ขอบคุณ Lotuss App สำหรับการมี PerthSanta รอคอยครั้งต่อไปด้วยกัน",
+          "ขอบคุณ Lotuss App สำหรับคอลแลบ PerthSanta นี้ หวังว่าจะต่อเนื่อง",
+          "ขอบคุณ Lotuss App ที่เชิญ PerthSanta เข้าแคมเปญ ครั้งต่อไปเมื่อไหร่"
+        ],
+        ja: [
+          "Lotuss AppがPerthSantaを招待してくれてありがとう。次のコラボを楽しみにしています。",
+          "Lotuss AppがPerthSantaを迎えてくれて感謝。もっと見たいです。",
+          "このPerthSantaの瞬間をLotuss Appに感謝。次が待ち遠しい。",
+          "Lotuss AppがPerthSantaを呼んでくれてありがとう。またのコラボを願う。",
+          "Lotuss AppがPerthSantaを迎えてくれて大感謝。次が楽しみ。",
+          "Lotuss AppとPerthSantaのコラボに感謝。もっとお願いします。",
+          "Lotuss AppがPerthSantaを招待してくれて嬉しい。次のプロジェクトを待ってる。",
+          "Lotuss AppのPerthSantaフィーチャーに感謝。一緒にもっと見たい。",
+          "このPerthSantaコラボをLotuss Appに感謝。続くことを願う。",
+          "Lotuss AppがキャンペーンにPerthSantaを呼んでくれてありがとう。次はいつ？"
+        ],
+        ko: [
+          "Lotuss App이 PerthSanta를 초대해 줘서 감사합니다. 다음 콜라보를 기대해요.",
+          "Lotuss App이 PerthSanta를 함께해 줘서 고마워요. 더 보고 싶어요.",
+          "이 PerthSanta 순간을 Lotuss App에 감사해요. 다음이 기다려져요.",
+          "Lotuss App이 PerthSanta를 초대해 줘서 감사해요. 또 다른 콜라보를 바라요.",
+          "Lotuss App이 PerthSanta를 초대해 줘서 정말 감사해요. 다음이 기대돼요.",
+          "Lotuss App과 PerthSanta의 콜라보에 감사해요. 더 부탁해요.",
+          "Lotuss App이 PerthSanta를 초대해 줘서 기뻐요. 다음 프로젝트를 기다리고 있어요.",
+          "Lotuss App의 PerthSanta 피처에 감사해요. 함께 더 보고 싶어요.",
+          "이 PerthSanta 콜라보를 Lotuss App에 감사해요. 계속되길 바라요.",
+          "Lotuss App이 캠페인에 PerthSanta를 초대해 줘서 감사해요. 다음은 언제인가요?"
+        ],
+        zh: [
+          "感谢Lotuss App邀请PerthSanta。希望很快看到下一次合作。",
+          "感谢Lotuss App带来PerthSanta。期待更多。",
+          "谢谢Lotuss App这个PerthSanta时刻。等不及下一次了。",
+          "感谢Lotuss App邀请PerthSanta。希望再有合作。",
+          "非常感谢Lotuss App邀请PerthSanta。对接下来的很期待。",
+          "感谢Lotuss App与PerthSanta的合作。请再来。",
+          "很高兴Lotuss App邀请了PerthSanta。已经在等下一个项目了。",
+          "感谢Lotuss App的PerthSanta特别企划。期待一起更多。",
+          "感谢Lotuss App这次PerthSanta合作。希望能继续。",
+          "感谢Lotuss App邀请PerthSanta加入活动。下一次很快吗？"
+        ],
+        id: [
+          "Terima kasih Lotuss App sudah mengundang PerthSanta. Harap bisa lihat kolaborasi berikutnya segera.",
+          "Bersyukur pada Lotuss App yang membawa PerthSanta. Menantikan lebih banyak.",
+          "Thanks Lotuss App untuk momen PerthSanta ini. Tidak sabar yang berikutnya.",
+          "Appreciate Lotuss App yang mengundang PerthSanta. Berharap ada collab lagi.",
+          "Big thanks ke Lotuss App yang mengundang PerthSanta. Excited untuk yang selanjutnya.",
+          "Terima kasih Lotuss App untuk kolaborasi dengan PerthSanta. More please.",
+          "Senang Lotuss App mengundang PerthSanta. Sudah berharap proyek berikutnya.",
+          "Thanks ke Lotuss App untuk fitur PerthSanta. Menantikan lebih banyak bersama.",
+          "Appreciate Lotuss App untuk collab PerthSanta ini. Harap berlanjut.",
+          "Terima kasih Lotuss App sudah mengundang PerthSanta ke campaign. Yang berikutnya segera?"
+        ],
+        es: [
+          "Gracias Lotuss App por invitar a PerthSanta. Espero ver la próxima colaboración pronto.",
+          "Agradecido con Lotuss App por traer a PerthSanta. Esperando más.",
+          "Gracias Lotuss App por este momento PerthSanta. No puedo esperar el siguiente.",
+          "Aprecio que Lotuss App invitara a PerthSanta. Esperando otro collab.",
+          "Muchas gracias a Lotuss App por tener a PerthSanta. Emocionado por lo que sigue.",
+          "Gracias Lotuss App por esta colaboración con PerthSanta. Más por favor.",
+          "Contento de que Lotuss App invitara a PerthSanta. Ya esperando el próximo proyecto.",
+          "Gracias a Lotuss App por el feature de PerthSanta. Esperando más juntos.",
+          "Aprecio a Lotuss App por este collab de PerthSanta. Espero que continúe.",
+          "Gracias Lotuss App por invitar a PerthSanta a la campaña. ¿El siguiente pronto?"
+        ],
+        fr: [
+          "Merci Lotuss App d'avoir invité PerthSanta. J'espère voir la prochaine collab bientôt.",
+          "Reconnaissant envers Lotuss App d'avoir amené PerthSanta. Hâte d'en voir plus.",
+          "Merci Lotuss App pour ce moment PerthSanta. J'ai hâte du suivant.",
+          "J'apprécie que Lotuss App ait invité PerthSanta. En espérant une autre collab.",
+          "Un grand merci à Lotuss App d'avoir PerthSanta. Excité pour la suite.",
+          "Merci Lotuss App pour cette collaboration avec PerthSanta. Plus s'il vous plaît.",
+          "Content que Lotuss App ait invité PerthSanta. Déjà en attente du prochain projet.",
+          "Merci à Lotuss App pour le feature PerthSanta. Hâte d'en voir plus ensemble.",
+          "J'apprécie Lotuss App pour cette collab PerthSanta. J'espère que ça continue.",
+          "Merci Lotuss App d'avoir invité PerthSanta dans la campagne. La prochaine bientôt ?"
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const FIXED_ENDING = "\n\nPERTHSANTA LOTUSS SHOP\n\n#LotussAppXPerthSanta\n#PerthSanta";
+
+    let history = new Set();
+    let copyCount = 0;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("perthsanta_lotuss_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("perthsanta_lotuss_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("perthsanta_lotuss_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("perthsanta_lotuss_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Đã copy: ${copyCount} comment`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim() + FIXED_ENDING;
+
+      if (full.length > 280) {
+        const maxBase = 280 - FIXED_ENDING.length - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + FIXED_ENDING;
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Đã sao chép comment", true);
+      } else {
+        showToast("Không thể sao chép. Hãy thử lại.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Đã tạo & mở X", true);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
